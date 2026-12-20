@@ -1,4 +1,4 @@
-import Chart from 'chart.js'
+import Chart from 'chart.js/auto'
 
 function render () {
   document.querySelectorAll('.chartjs').forEach(element => {

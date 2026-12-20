@@ -1,8 +1,11 @@
+const path = require('path')
+
 // change cwd to ./app
-if (!/^(\/|C:\\)snapshot/.test(__dirname)) {
-  process.chdir(__dirname)
+if (process.pkg) {
+  // pre-built binary lives in <plugin>/app/bin/
+  process.chdir(path.resolve(path.dirname(process.execPath), '..'))
 } else {
-  process.chdir(process.execPath.replace(/(markdown-preview.nvim.*?app).+?$/, '$1'))
+  process.chdir(__dirname)
 }
 
 require('./lib/app')

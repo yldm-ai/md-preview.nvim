@@ -1,0 +1,61 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platforms: linux win
+          - os: macos-latest
+            platforms: macos macos-arm64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build-lib
+      - run: npm run build-app
+      - run: npm run build-bin -- ${{ matrix.platforms }}
+      - name: Package
+        working-directory: app/bin
+        run: |
+          for p in ${{ matrix.platforms }}; do
+            if [ "$p" = win ]; then
+              zip markdown-preview-win.zip markdown-preview-win.exe
+            else
+              tar -zcf "markdown-preview-$p.tar.gz" "markdown-preview-$p"
+            fi
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bin-${{ matrix.os }}
+          path: |
+            app/bin/*.zip
+            app/bin/*.tar.gz
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Check tag matches package.json version
+        run: test "${GITHUB_REF_NAME}" = "v$(node -p "require('./package.json').version")"
+      - uses: actions/download-artifact@v5
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" --generate-notes

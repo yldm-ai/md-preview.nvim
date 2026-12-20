@@ -5,7 +5,7 @@ import vm from 'vm'
 
 import modules from './preloadmodules'
 
-export default function load(scriptPath) {
+export default function load(scriptPath: string): any {
   const userModule = new Module(scriptPath)
   userModule.filename = scriptPath
   userModule.paths = (Module as any)._nodeModulePaths(path.dirname(scriptPath))
@@ -14,17 +14,17 @@ export default function load(scriptPath) {
 
   userModule.require = userModule.require.bind(userModule)
 
-  const sanbox = vm.createContext({
+  const sandbox = vm.createContext({
     ...global,
     exports: userModule.exports,
     module: userModule,
-    require: name => {
+    require: (name: string) => {
       if (modules[name]) {
         return modules[name]
       }
       try {
         return userModule.require(name)
-      } catch (e) {
+      } catch {
         let loadScript = path.join(path.dirname(scriptPath), name)
         if (fs.existsSync(loadScript) && fs.statSync(loadScript).isDirectory()) {
           loadScript = path.join(loadScript, 'index.js')
@@ -39,7 +39,7 @@ export default function load(scriptPath) {
     process,
   })
 
-  vm.runInContext(moduleCode, sanbox, { filename: userModule.filename })
+  vm.runInContext(moduleCode, sandbox, { filename: userModule.filename })
 
   return userModule.exports
 }

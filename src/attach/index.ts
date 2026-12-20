@@ -1,43 +1,36 @@
-import { attach, Attach, NeovimClient } from '@chemzqm/neovim'
+import { attach, Attach } from '@chemzqm/neovim'
 
-const logger = require('../util/logger')('attach') // tslint:disable-line
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const logger = require('../util/logger')('attach')
+
+type NeovimClient = ReturnType<typeof attach>
 
 interface IApp {
-  refreshPage: ((
-    param: {
-      bufnr: number | string
-      data: any
-    }
-  ) => void)
-  closePage: ((
-    params: {
-      bufnr: number | string
-    }
-  ) => void)
-  closeAllPages: (() => void)
-  openBrowser: ((
-    params: {
-      bufnr: number | string
-    }
-  ) => void)
+  refreshPage: (param: { bufnr: number | string; data: unknown }) => void
+  closePage: (params: { bufnr: number | string }) => void
+  closeAllPages: () => void
+  openBrowser: (params: { bufnr: number | string }) => void
 }
 
 interface IPlugin {
-  init: ((app: IApp) => void)
+  init: (app: IApp) => void
   nvim: NeovimClient
 }
 
 let app: IApp
 
-export default function(options: Attach): IPlugin {
+export default function (options: Attach): IPlugin {
   const nvim: NeovimClient = attach(options)
 
   nvim.on('notification', async (method: string, args: any[]) => {
     const opts = args[0] || args
     const bufnr = opts.bufnr
     const buffers = await nvim.buffers
-    const buffer = buffers.find(b => b.id === bufnr)
+    const buffer = buffers.find((b) => b.id === bufnr)
     if (method === 'refresh_content') {
+      if (!buffer) {
+        return
+      }
       const winline = await nvim.call('winline')
       const currentWindow = await nvim.window
       const winheight = await nvim.call('winheight', currentWindow.id)
@@ -59,21 +52,21 @@ export default function(options: Attach): IPlugin {
           pageTitle,
           theme,
           name,
-          content
-        }
+          content,
+        },
       })
     } else if (method === 'close_page') {
       app.closePage({
-        bufnr
+        bufnr,
       })
     } else if (method === 'open_browser') {
       app.openBrowser({
-        bufnr
+        bufnr,
       })
     }
   })
 
-  nvim.on('request', (method: string, args: any, resp: any) => {
+  nvim.on('request', (method: string, _args: unknown, resp: { send: (res?: unknown) => void }) => {
     if (method === 'close_all_pages') {
       app.closeAllPages()
     }
@@ -81,10 +74,10 @@ export default function(options: Attach): IPlugin {
   })
 
   nvim.channelId
-    .then(async channelId => {
+    .then(async (channelId) => {
       await nvim.setVar('mkdp_node_channel_id', channelId)
     })
-    .catch(e => {
+    .catch((e) => {
       logger.error('channelId: ', e)
     })
 
@@ -92,6 +85,6 @@ export default function(options: Attach): IPlugin {
     nvim,
     init: (param: IApp) => {
       app = param
-    }
+    },
   }
 }

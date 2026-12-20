@@ -1,10 +1,40 @@
-<h1 align="center"> ✨ Markdown Preview for (Neo)vim ✨ </h1>
+<h1 align="center"> ✨ md-preview.nvim ✨ </h1>
 
-> Powered by ❤️
+<p align="center">Markdown Preview for (Neo)vim — a modernized continuation of <a href="https://github.com/iamcco/markdown-preview.nvim">iamcco/markdown-preview.nvim</a></p>
 
+> [!IMPORTANT]
+> **Tribute to the original project.**
+>
+> md-preview.nvim is a derivative work of
+> [**iamcco/markdown-preview.nvim**](https://github.com/iamcco/markdown-preview.nvim),
+> created by **年糕小豆汤 ([@iamcco](https://github.com/iamcco))** and its contributors.
+> The design, features, configuration and the vast majority of the code come from that project,
+> and all credit for them belongs to the original author and contributors.
+> We are deeply grateful for their work.
+>
+> This repository starts from the upstream commit
+> [`a923f5f`](https://github.com/iamcco/markdown-preview.nvim/commit/a923f5fc5ba36a3b17e289dc35dc17f66d0548ee)
+> (2023-10-17) with the full upstream history preserved. Our changes are limited to updating the
+> toolchain and dependencies to their latest versions, plus small fixes needed along the way.
+> It is distributed under the same [MIT License](./LICENSE), with the original copyright notice kept intact.
+> See [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) for bundled third-party software.
+>
+> This project is not affiliated with or endorsed by the original author. If you only need the
+> original plugin, please use and support [the upstream repository](https://github.com/iamcco/markdown-preview.nvim).
+
+### What changed compared to upstream
+
+- Node.js >= 20.9 (pre-built binaries ship Node.js 24, built with [@yao-pkg/pkg](https://github.com/yao-pkg/pkg), the maintained fork of the deprecated `pkg`)
+- Next.js 7 → 16 (static export), React 16 → 19
+- socket.io 2 → 4, @chemzqm/neovim 5 → 6 (its Vim-side `autoload/nvim/*.vim` updated accordingly; **Vim now requires 9.0+**)
+- markdown-it 12 → 15 and all markdown-it plugins updated, highlight.js 10 → 11
+- Chart.js 2 → 4 — **note:** `chart` code blocks use the [Chart.js 4 config format](https://www.chartjs.org/docs/latest/migration/v3-migration.html) (e.g. `scales.x` instead of `scales.xAxes`)
+- TypeScript 4 → 6, TSLint (deprecated) → ESLint 10 + Prettier 3, yarn → npm
+- Release binaries are built by GitHub Actions
+- Vim functions, commands and `g:mkdp_*` options are **unchanged**, so existing configurations keep working
 ### Introduction
 
-> It only works on Vim >= 8.1 and Neovim
+> It works on Neovim and Vim >= 9.0 (Vim 9 is required by @chemzqm/neovim 6; upstream supported Vim >= 8.1), and needs Node.js >= 20.9 unless the pre-built binary is used
 
 Preview Markdown in your modern browser with synchronised scrolling and flexible configuration.
 
@@ -30,104 +60,77 @@ Main features:
 
 ![animation of Markdown Preview with its own README.md](https://user-images.githubusercontent.com/5492542/47603494-28e90000-da1f-11e8-9079-30646e551e7a.gif)
 
+
 ### Installation & Usage
+
+Install with [lazy.nvim](https://github.com/folke/lazy.nvim):
+
+```lua
+-- use the pre-built binary (no node.js needed)
+{
+  "yldm-ai/md-preview.nvim",
+  cmd = { "MarkdownPreviewToggle", "MarkdownPreview", "MarkdownPreviewStop" },
+  ft = { "markdown" },
+  build = function() vim.fn["mkdp#util#install"]() end,
+}
+
+-- or use node.js (>= 20.9)
+{
+  "yldm-ai/md-preview.nvim",
+  cmd = { "MarkdownPreviewToggle", "MarkdownPreview", "MarkdownPreviewStop" },
+  build = "cd app && npm install --omit=dev",
+  init = function()
+    vim.g.mkdp_filetypes = { "markdown" }
+  end,
+  ft = { "markdown" },
+}
+```
 
 Install with [vim-plug](https://github.com/junegunn/vim-plug):
 
 ```vim
-" If you don't have nodejs and yarn
 " use pre build, add 'vim-plug' to the filetype list so vim-plug can update this plugin
-" see: https://github.com/iamcco/markdown-preview.nvim/issues/50
-Plug 'iamcco/markdown-preview.nvim', { 'do': { -> mkdp#util#install() }, 'for': ['markdown', 'vim-plug']}
-
+Plug 'yldm-ai/md-preview.nvim', { 'do': { -> mkdp#util#install() }, 'for': ['markdown', 'vim-plug']}
 
 " If you have nodejs
-Plug 'iamcco/markdown-preview.nvim', { 'do': 'cd app && npx --yes yarn install' }
+Plug 'yldm-ai/md-preview.nvim', { 'do': 'cd app && npm install --omit=dev' }
 ```
 
 Or install with [dein](https://github.com/Shougo/dein.vim):
 
 ```vim
-call dein#add('iamcco/markdown-preview.nvim', {'on_ft': ['markdown', 'pandoc.markdown', 'rmd'],
-					\ 'build': 'sh -c "cd app && npx --yes yarn install"' })
+call dein#add('yldm-ai/md-preview.nvim', {'on_ft': ['markdown', 'pandoc.markdown', 'rmd'],
+					\ 'build': 'sh -c "cd app && npm install --omit=dev"' })
 ```
 
 Or with [minpac](https://github.com/k-takata/minpac):
 
 ```vim
-call minpac#add('iamcco/markdown-preview.nvim', {'do': 'packloadall! | call mkdp#util#install()'})
-```
-
-Or with [Vundle](https://github.com/vundlevim/vundle.vim):
-
-Place this in your `.vimrc` or `init.vim`,
-```vim
-Plugin 'iamcco/markdown-preview.nvim'
-```
-... then run the following in Vim (to complete the `Plugin` installation):
-```vim
-:source %
-:PluginInstall
-:call mkdp#util#install()
-```
-Or with [lazy.nvim](https://github.com/folke/lazy.nvim):
-
-Add this in your `init.lua or plugins.lua`
-
-```lua
--- install without yarn or npm
-{
-    "iamcco/markdown-preview.nvim",
-    cmd = { "MarkdownPreviewToggle", "MarkdownPreview", "MarkdownPreviewStop" },
-    ft = { "markdown" },
-    build = function() vim.fn["mkdp#util#install"]() end,
-}
-
--- install with yarn or npm
-{
-  "iamcco/markdown-preview.nvim",
-  cmd = { "MarkdownPreviewToggle", "MarkdownPreview", "MarkdownPreviewStop" },
-  build = "cd app && yarn install",
-  init = function()
-    vim.g.mkdp_filetypes = { "markdown" }
-  end,
-  ft = { "markdown" },
-},
-
-```
-Or with [Packer.nvim](https://github.com/wbthomason/packer.nvim):
-
-Add this in your `init.lua or plugins.lua`
-
-```lua
--- install without yarn or npm
-use({
-    "iamcco/markdown-preview.nvim",
-    run = function() vim.fn["mkdp#util#install"]() end,
-})
-
-use({ "iamcco/markdown-preview.nvim", run = "cd app && npm install", setup = function() vim.g.mkdp_filetypes = { "markdown" } end, ft = { "markdown" }, })
+call minpac#add('yldm-ai/md-preview.nvim', {'do': 'packloadall! | call mkdp#util#install()'})
 ```
 
 Or by hand:
 
-```vim
-use {'iamcco/markdown-preview.nvim'}
+```sh
+git clone https://github.com/yldm-ai/md-preview.nvim.git ~/.local/share/nvim/site/pack/md-preview/start/md-preview.nvim
+cd ~/.local/share/nvim/site/pack/md-preview/start/md-preview.nvim/app
+npm install --omit=dev
 ```
 
-add plugin to the `~/.local/share/nvim/site/pack/packer/start/` directory:
+The preview page (`app/out`) and the compiled server (`app/lib`) are committed, so only the runtime
+dependencies need to be installed. Run `:checkhealth mkdp` to check the setup.
 
-```vim
-cd ~/.local/share/nvim/site/pack/packer/start/
-git clone https://github.com/iamcco/markdown-preview.nvim.git
-cd markdown-preview.nvim
-npx --yes yarn install
-npx --yes yarn build
+### Development
+
+```sh
+npm install           # install toolchain
+npm run lint          # eslint
+npm run build-lib     # src/ -> app/lib (TypeScript)
+npm run build-app     # app/pages -> app/out (Next.js static export)
+npm run build-bin     # app/ -> app/bin/markdown-preview-* (pkg), e.g. `npm run build-bin -- win`
 ```
 
-Please make sure that you have installed `node.js` and `yarn`.
-Open `nvim` and run `:PackerInstall` to make it workable
-
+Releases are created by pushing a `v<version>` tag matching `package.json` (and `VERSION` in `src/app/index.ts`).
 ### MarkdownPreview Config:
 
 ```vim
@@ -428,7 +431,7 @@ Set `updatetime` to a small number, for instance: `set updatetime=100`
 *WSL 2 issue*: Can not open browser when using WSL 2 with terminal Vim.
 
 > if you are using Ubuntu you can install xdg-utils using `sudo apt-get install -y xdg-utils`
-> checkout [issue 199](https://github.com/iamcco/markdown-preview.nvim/issues/199) for more detail.
+> checkout upstream [issue 199](https://github.com/iamcco/markdown-preview.nvim/issues/199) for more detail.
 
 #### *How can I change the dark/light theme?*
 
@@ -461,14 +464,16 @@ Replace `Firefox` with `Google\ Chrome` or `Brave\ Browser` if you prefer. They 
 
 Vim support is powered by [@chemzqm/neovim](https://github.com/neoclide/neovim)
 
-### References
+### Credits & References
+
+- [markdown-preview.nvim](https://github.com/iamcco/markdown-preview.nvim) by [@iamcco](https://github.com/iamcco) — the original project this one is based on
 
 - [coc.nvim](https://github.com/neoclide/coc.nvim)
 - [@chemzqm/neovim](https://github.com/neoclide/neovim)
 - [chart.js](https://github.com/chartjs/Chart.js)
 - [highlight](https://github.com/highlightjs/highlight.js)
 - [neovim/node-client](https://github.com/neovim/node-client)
-- [next.js](https://github.com/zeit/next.js)
+- [next.js](https://github.com/vercel/next.js)
 - [markdown.css](https://github.com/iamcco/markdown.css)
 - [markdown-it](https://github.com/markdown-it/markdown-it)
 - [markdown-it-katex](https://github.com/waylonflinn/markdown-it-katex)
@@ -479,7 +484,9 @@ Vim support is powered by [@chemzqm/neovim](https://github.com/neoclide/neovim)
 - [sequence-diagrams](https://github.com/bramp/js-sequence-diagrams)
 - [socket.io](https://github.com/socketio/socket.io)
 
-### Buy Me A Coffee ☕️
+### Support the original author ☕️
+
+The following donation links belong to the original author of markdown-preview.nvim, [@iamcco](https://github.com/iamcco).
 
 ![btc](https://img.shields.io/keybase/btc/iamcco.svg?style=popout-square)
 

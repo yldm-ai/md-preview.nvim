@@ -25,13 +25,13 @@ if (!isRoot) {
                     type: 'pattern',
                     // Format log in following pattern:
                     // yyyy-MM-dd HH:mm:ss.mil $Level (pid:$pid) $categroy - $message.
-                    pattern: `%d{yyyy-MM-dd hh:mm:ss} %p (pid:${process.pid}) [%c] - %m`
-                }
-            }
+                    pattern: `%d{yyyy-MM-dd hh:mm:ss} %p (pid:${process.pid}) [%c] - %m`,
+                },
+            },
         },
         categories: {
-            default: { appenders: ['out'], level }
-        }
+            default: { appenders: ['out'], level },
+        },
     });
 }
 module.exports = (name = 'mkdp') => {

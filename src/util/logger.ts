@@ -5,8 +5,7 @@ import path from 'path'
 
 const MAX_LOG_SIZE = 1024 * 1024
 const MAX_LOG_BACKUPS = 10
-const LOG_FILE_PATH =
-  process.env.NVIM_MKDP_LOG_FILE || path.join(os.tmpdir(), 'mkdp-nvim.log')
+const LOG_FILE_PATH = process.env.NVIM_MKDP_LOG_FILE || path.join(os.tmpdir(), 'mkdp-nvim.log')
 
 const level = process.env.NVIM_MKDP_LOG_LEVEL || 'info'
 
@@ -28,13 +27,13 @@ if (!isRoot) {
           type: 'pattern',
           // Format log in following pattern:
           // yyyy-MM-dd HH:mm:ss.mil $Level (pid:$pid) $categroy - $message.
-          pattern: `%d{yyyy-MM-dd hh:mm:ss} %p (pid:${process.pid}) [%c] - %m`
-        }
-      }
+          pattern: `%d{yyyy-MM-dd hh:mm:ss} %p (pid:${process.pid}) [%c] - %m`,
+        },
+      },
     },
     categories: {
-      default: { appenders: ['out'], level }
-    }
+      default: { appenders: ['out'], level },
+    },
   })
 }
 

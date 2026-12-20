@@ -1,14 +1,12 @@
+import os from 'os'
+
 export function getIP(): string {
-  const interfaces = require('os').networkInterfaces()
+  const interfaces = os.networkInterfaces()
   let IP = ''
-  Object.keys(interfaces).some(devName => {
+  Object.keys(interfaces).some((devName) => {
     const iface = interfaces[devName]
     for (const alias of iface) {
-      if (
-        alias.family === 'IPv4' &&
-        alias.address !== '127.0.0.1' &&
-        !alias.internal
-      ) {
+      if (alias.family === 'IPv4' && alias.address !== '127.0.0.1' && !alias.internal) {
         IP = alias.address
         return true
       }
@@ -17,4 +15,3 @@ export function getIP(): string {
   })
   return IP
 }
-

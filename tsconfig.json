@@ -1,26 +1,17 @@
 {
-  "compileOnSave": true,
   "compilerOptions": {
-    "resolveJsonModule": true,
-    "composite": true,
-    "target": "es2015",
-    "module": "commonjs",
-    "moduleResolution": "node",
-    "esModuleInterop": true,
-    "lib": [
-      "dom",
-      "esnext"
-    ],
-    "baseUrl": ".",
+    "target": "es2022",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "lib": ["es2023"],
+    "types": ["node"],
     "outDir": "./app/lib",
     "rootDir": "./src",
+    "declaration": true,
+    "esModuleInterop": true,
     "importHelpers": true,
-    "allowSyntheticDefaultImports": true
+    "skipLibCheck": true,
+    "strict": false
   },
-  "include": [
-    "./src"
-  ],
-  "exclude": [
-    "./lib"
-  ]
+  "include": ["./src"]
 }

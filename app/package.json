@@ -1,16 +1,22 @@
 {
   "name": "markdown-preview",
-  "version": "0.0.1",
-  "description": "markdown preview plugin for (neo)vim",
+  "version": "0.1.0",
+  "description": "md-preview.nvim runtime (derived from iamcco/markdown-preview.nvim)",
   "bin": "./index.js",
-  "repository": "https://github.com/iamcco/markdown-preview.nvim.git",
-  "author": "年糕小豆汤 <ooiss@qq.com>",
+  "repository": "https://github.com/yldm-ai/md-preview.nvim.git",
+  "author": "yldm-ai",
+  "contributors": [
+    "年糕小豆汤 <ooiss@qq.com> (original author)"
+  ],
   "license": "MIT",
   "private": true,
+  "engines": {
+    "node": ">=20.9.0"
+  },
   "dependencies": {
-    "log4js": "6.4.0",
-    "@chemzqm/neovim": "^5.7.9",
-    "socket.io": "2.4.0",
-    "tslib": "1.9.3"
+    "@chemzqm/neovim": "^6.4.0",
+    "log4js": "^6.9.1",
+    "socket.io": "^4.8.4",
+    "tslib": "^2.9.1"
   }
 }

@@ -4,6 +4,33 @@ const logger = require('./lib/util/logger')('app/routes')
 
 const routes = []
 
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.map': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.ico': 'image/x-icon',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.gif': 'image/gif',
+  '.webp': 'image/webp',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+  '.ttf': 'font/ttf'
+}
+
+const sendFile = (res, fpath) => {
+  const type = MIME_TYPES[path.extname(fpath).toLowerCase()]
+  if (type && !res.headersSent) {
+    res.setHeader('content-type', type)
+  }
+  return fs.createReadStream(fpath).pipe(res)
+}
+
 const use = function (route) {
   routes.unshift((req, res, next) => () => route(req, res, next))
 }
@@ -11,7 +38,7 @@ const use = function (route) {
 // /page/:number
 use((req, res, next) => {
   if (/\/page\/\d+/.test(req.asPath)) {
-    return fs.createReadStream('./out/index.html').pipe(res)
+    return sendFile(res, './out/index.html')
   }
   next()
 })
@@ -19,7 +46,7 @@ use((req, res, next) => {
 // /_next/path
 use((req, res, next) => {
   if (/\/_next/.test(req.asPath)) {
-    return fs.createReadStream(path.join('./out', req.asPath)).pipe(res)
+    return sendFile(res, path.join('./out', req.asPath))
   }
   next()
 })
@@ -30,11 +57,11 @@ use((req, res, next) => {
   try {
     if (req.mkcss && req.asPath === '/_static/markdown.css') {
       if (fs.existsSync(req.mkcss)) {
-        return fs.createReadStream(req.mkcss).pipe(res)
+        return sendFile(res, req.mkcss)
       }
     } else if (req.hicss && req.asPath === '/_static/highlight.css') {
       if (fs.existsSync(req.hicss)) {
-        return fs.createReadStream(req.hicss).pipe(res)
+        return sendFile(res, req.hicss)
       }
     }
   } catch (e) {
@@ -48,7 +75,7 @@ use((req, res, next) => {
   if (/\/_static/.test(req.asPath)) {
     const fpath = path.join('./', req.asPath)
     if (fs.existsSync(fpath)) {
-      return fs.createReadStream(fpath).pipe(res)
+      return sendFile(res, fpath)
     } else {
       logger.error('No such file:', req.asPath, req.mkcss, req.hicss)
     }
@@ -109,10 +136,7 @@ use(async (req, res, next) => {
       logger.info('imgPath', imgPath);
       
       if (fs.existsSync(imgPath) && !fs.statSync(imgPath).isDirectory()) {
-        if (imgPath.endsWith('svg')) {
-          res.setHeader('content-type', 'image/svg+xml')
-        }
-        return fs.createReadStream(imgPath).pipe(res)
+        return sendFile(res, imgPath)
       }
       logger.error('image not exists: ', imgPath)
     }
@@ -123,7 +147,7 @@ use(async (req, res, next) => {
 // 404
 use((req, res) => {
   res.statusCode = 404
-  return fs.createReadStream(path.join('./out', '404.html')).pipe(res)
+  return sendFile(res, path.join('./out', '404.html'))
 })
 
 module.exports = function (req, res, next) {

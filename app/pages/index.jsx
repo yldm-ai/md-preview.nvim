@@ -3,7 +3,7 @@ import Head from 'next/head'
 import io from 'socket.io-client'
 import MarkdownIt from 'markdown-it'
 import hljs from 'highlight.js'
-import emoji from 'markdown-it-emoji'
+import { full as emoji } from 'markdown-it-emoji'
 import taskLists from 'markdown-it-task-lists'
 import footnote from 'markdown-it-footnote'
 import markdownItAnchor from 'markdown-it-anchor'
@@ -56,7 +56,7 @@ const DEFAULT_OPTIONS = {
       if (lang && hljs.getLanguage(lang)) {
         try {
           return `<pre class="hljs"><code>${
-            hljs.highlight(lang, str, true).value
+            hljs.highlight(str, { language: lang, ignoreIllegals: true }).value
           }</code></pre>`;
         } catch (__) {}
       }
@@ -226,10 +226,12 @@ export default class PreviewPage extends React.Component {
         .use(flowchart, flowchartDiagrams)
         .use(dot)
         .use(markdownItAnchor, {
-          permalink: true,
-          permalinkBefore: true,
-          permalinkSymbol: anchorSymbol,
-          permalinkClass: 'anchor'
+          permalink: markdownItAnchor.permalink.linkInsideHeader({
+            symbol: anchorSymbol,
+            placement: 'before',
+            class: 'anchor',
+            ariaHidden: true
+          })
         })
         .use(markdownItToc, {
           ...DEFAULT_OPTIONS.toc,
@@ -367,7 +369,7 @@ export default class PreviewPage extends React.Component {
                     aria-hidden="true"
                   >
                     <path
-                      fill-rule="evenodd"
+                      fillRule="evenodd"
                       d="M3 5h4v1H3V5zm0 3h4V7H3v1zm0 2h4V9H3v1zm11-5h-4v1h4V5zm0 2h-4v1h4V7zm0 2h-4v1h4V9zm2-6v9c0 .55-.45 1-1 1H9.5l-1 1-1-1H2c-.55 0-1-.45-1-1V3c0-.55.45-1 1-1h5.5l1 1 1-1H15c.55 0 1 .45 1 1zm-8 .5L7.5 3H2v9h6V3.5zm7-.5H9.5l-.5.5V12h6V3z"
                     >
                     </path>
@@ -375,7 +377,7 @@ export default class PreviewPage extends React.Component {
                   {name}
                 </h3>
                 {themeModeIsVisible && (
-                  <label id="toggle-theme" for="theme">
+                  <label id="toggle-theme" htmlFor="theme">
                     <input
                       id="theme"
                       type="checkbox"

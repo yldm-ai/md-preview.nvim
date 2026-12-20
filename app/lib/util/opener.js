@@ -51,13 +51,13 @@ module.exports = function opener(args, tool) {
         // so we need to add a dummy empty-string window title: http://stackoverflow.com/a/154090/3191
         //
         // Additionally, on Windows ampersand needs to be escaped when passed to "start"
-        args = args.map(value => {
+        args = args.map((value) => {
             return value.replace(/&/g, '^&');
         });
         args = ['/c', 'start', '""'].concat(args);
     }
     return child_process_1.default.spawn(command, args, {
         shell: false,
-        detached: true
+        detached: true,
     });
 };

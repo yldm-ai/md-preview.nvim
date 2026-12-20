@@ -31,7 +31,7 @@
 - Chart.js 2 → 4 — **note:** `chart` code blocks use the [Chart.js 4 config format](https://www.chartjs.org/docs/latest/migration/v3-migration.html) (e.g. `scales.x` instead of `scales.xAxes`)
 - TypeScript 4 → 6, TSLint (deprecated) → ESLint 10 + Prettier 3, yarn → npm
 - Release binaries are built by GitHub Actions
-- Vim functions, commands and `g:mkdp_*` options are **unchanged**, so existing configurations keep working
+- Shorter commands: `:MdPreview`, `:MdPreviewStop`, `:MdPreviewToggle` (and `<Plug>MdPreview*`); the upstream `:MarkdownPreview*` commands are kept as aliases, and Vim functions and `g:mkdp_*` options are **unchanged**, so existing configurations keep working
 ### Introduction
 
 > It works on Neovim and Vim >= 9.0 (Vim 9 is required by @chemzqm/neovim 6; upstream supported Vim >= 8.1), and needs Node.js >= 20.9 unless the pre-built binary is used
@@ -69,7 +69,7 @@ Install with [lazy.nvim](https://github.com/folke/lazy.nvim):
 -- use the pre-built binary (no node.js needed)
 {
   "yldm-ai/md-preview.nvim",
-  cmd = { "MarkdownPreviewToggle", "MarkdownPreview", "MarkdownPreviewStop" },
+  cmd = { "MdPreviewToggle", "MdPreview", "MdPreviewStop" },
   ft = { "markdown" },
   build = function() vim.fn["mkdp#util#install"]() end,
 }
@@ -77,7 +77,7 @@ Install with [lazy.nvim](https://github.com/folke/lazy.nvim):
 -- or use node.js (>= 20.9)
 {
   "yldm-ai/md-preview.nvim",
-  cmd = { "MarkdownPreviewToggle", "MarkdownPreview", "MarkdownPreviewStop" },
+  cmd = { "MdPreviewToggle", "MdPreview", "MdPreviewStop" },
   build = "cd app && npm install --omit=dev",
   init = function()
     vim.g.mkdp_filetypes = { "markdown" }
@@ -131,7 +131,7 @@ npm run build-bin     # app/ -> app/bin/markdown-preview-* (pkg), e.g. `npm run 
 ```
 
 Releases are created by pushing a `v<version>` tag matching `package.json` (and `VERSION` in `src/app/index.ts`).
-### MarkdownPreview Config:
+### MdPreview Config:
 
 ```vim
 " set to 1, nvim will open the preview window after entering the Markdown buffer
@@ -149,7 +149,7 @@ let g:mkdp_auto_close = 1
 " default: 0
 let g:mkdp_refresh_slow = 0
 
-" set to 1, the MarkdownPreview command can be used for all files,
+" set to 1, the MdPreview command can be used for all files,
 " by default it can be use in Markdown files only
 " default: 0
 let g:mkdp_command_for_global = 0
@@ -229,7 +229,7 @@ let g:mkdp_page_title = '「${name}」'
 let g:mkdp_images_path = /home/user/.markdown_images
 
 " recognized filetypes
-" these filetypes will have MarkdownPreview... commands
+" these filetypes will have MdPreview... commands
 let g:mkdp_filetypes = ['markdown']
 
 " set default theme (dark or light)
@@ -251,25 +251,32 @@ Mappings:
 
 ```vim
 " normal/insert
-<Plug>MarkdownPreview
-<Plug>MarkdownPreviewStop
-<Plug>MarkdownPreviewToggle
+<Plug>MdPreview
+<Plug>MdPreviewStop
+<Plug>MdPreviewToggle
 
 " example
-nmap <C-s> <Plug>MarkdownPreview
-nmap <M-s> <Plug>MarkdownPreviewStop
-nmap <C-p> <Plug>MarkdownPreviewToggle
+nmap <C-s> <Plug>MdPreview
+nmap <M-s> <Plug>MdPreviewStop
+nmap <C-p> <Plug>MdPreviewToggle
 ```
 
 Commands:
 
 ```vim
 " Start the preview
-:MarkdownPreview
+:MdPreview
 
-" Stop the preview"
-:MarkdownPreviewStop
+" Stop the preview
+:MdPreviewStop
+
+" Toggle the preview
+:MdPreviewToggle
 ```
+
+The upstream names (`:MarkdownPreview`, `:MarkdownPreviewStop`, `:MarkdownPreviewToggle` and the
+matching `<Plug>MarkdownPreview*` mappings) still work as aliases, so configurations written for
+markdown-preview.nvim keep working.
 
 ### Custom Examples
 

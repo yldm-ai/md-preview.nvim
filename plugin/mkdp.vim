@@ -120,6 +120,16 @@ endif
 let g:mkdp_clients_active = 0
 
 function! s:init_command() abort
+  command! -buffer MdPreview call mkdp#util#open_preview_page()
+  command! -buffer MdPreviewStop call mkdp#util#stop_preview()
+  command! -buffer MdPreviewToggle call mkdp#util#toggle_preview()
+  noremap <buffer> <silent> <Plug>MdPreview :MdPreview<CR>
+  inoremap <buffer> <silent> <Plug>MdPreview <Esc>:MdPreview<CR>a
+  noremap <buffer> <silent> <Plug>MdPreviewStop :MdPreviewStop<CR>
+  inoremap <buffer> <silent> <Plug>MdPreviewStop <Esc>:MdPreviewStop<CR>a
+  nnoremap <buffer> <silent> <Plug>MdPreviewToggle :MdPreviewToggle<CR>
+  inoremap <buffer> <silent> <Plug>MdPreviewToggle <Esc>:MdPreviewToggle<CR>
+  " upstream (markdown-preview.nvim) names, kept for compatibility
   command! -buffer MarkdownPreview call mkdp#util#open_preview_page()
   command! -buffer MarkdownPreviewStop call mkdp#util#stop_preview()
   command! -buffer MarkdownPreviewToggle call mkdp#util#toggle_preview()
